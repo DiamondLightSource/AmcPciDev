@@ -9,29 +9,39 @@
 # Ensure we're running as root
 if (( $EUID != 0 )); then exec sudo "$0" "$@"; fi
 
-# Find the first bridge that is connected to the bridge entering the
-# MCH PCIe bridge
-for b1 in /sys/devices/pci0000:00/*; do
-    for b2 in ${b1}/*; do
-        if [[ -f ${b2}/vendor ]]; then
-            vendor=$(cat ${b2}/vendor)
-            if [[ $vendor = 0x10b5 ]]; then
-                echo "Found target bridge ${b1}"
-                target_bridge="$b1"
-                break 2
-            fi
+
+# List of recognised MCH PCIe switches
+SWITCHES=(
+    0x10b5:0x8725       # PEX 8725 in Vadatech UTC004
+    0x11f8:0x4052       # Microchip PM450052 in NAT-MCH-G4-HUB-Px52
+)
+
+# Look for the first bridge device matching one of our expected devices
+for b in $(find /sys/devices/pci0000:00 -maxdepth 2 -type d); do
+    if [[ -f $b/vendor ]] && [[ -f $b/class ]]; then
+        class=$(cat $b/class)
+        if [[ $class == 0x060400 ]]; then
+            device=$(cat $b/vendor):$(cat $b/device)
+            for sw in ${SWITCHES[*]}; do
+                if [[ $device == $sw ]]; then
+                    echo "Found target bridge $b"
+                    target_bridge=$b
+                    break 2
+                fi
+            done
         fi
-    done
+    fi
 done
 
-if [[ -z "${target_bridge}" ]]; then
+
+if [[ -z "$target_bridge" ]]; then
     echo "Target bridge not found"
     exit 1
 fi
 
 echo -n "Removing device "
-echo 1 > "${target_bridge}"/remove
-while [[ -e "${target_bridge}" ]]; do
+echo 1 > "$target_bridge"/remove
+while [[ -e "$target_bridge" ]]; do
     echo -n .
     sleep 0.5
 done
