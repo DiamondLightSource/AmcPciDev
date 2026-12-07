@@ -318,7 +318,7 @@ static void destroy_device_nodes(
 /* In principle there may be multiple boards installed, so we'll allow for this
  * when allocating the device nodes. */
 
-#define MAX_BOARDS          4
+#define MAX_BOARDS          32
 #define MAX_MINORS          (MAX_BOARDS * MAX_MINORS_PER_BOARD)
 
 static struct class *device_class;  // Device class
