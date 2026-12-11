@@ -1,4 +1,4 @@
-Summary: Kernel driver for AMC525 FPGA card
+Summary: Kernel driver for AMC PCI FPGA card
 Name: amc_pci
 Version: @@VERSION@@
 Release: 1dkms
@@ -26,7 +26,7 @@ Packager: Michael Abbott <michael.abbott@diamond.ac.uk>
 
 %description
 Installs the kernel driver for interfacing to the firmware running
-on an AMC525 FPGA card.  The driver is installed using dkms.
+on an AMC PCI FPGA card.  The driver is installed using dkms.
 
 %install
 rm -rf %{buildroot}

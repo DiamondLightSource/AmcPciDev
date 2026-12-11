@@ -17,9 +17,9 @@ SUBSYSTEM=="amc_pci", GROUP="@@DRV_GROUP@@", MODE="0660"
 #       PROGRAM="/bin/sh -c '
 #           k=%k;                       # Original name from driver
 #           # Separate the two components of the name
-#           echo ${k%%%%.*} ${k%%%%.*}.${k##*.}'"
+#           echo ${k%%%%.*} ${k%%%%.*}.${k##*.}'",
 #       IMPORT{builtin}="path_id",      # Defines ID_PATH
-#       SYMLINK+="%c{1}/$env{ID_PATH}/amc525_mbf.%c{2}"
+#       SYMLINK+="%c{1}/$env{ID_PATH}/%c{2}"
 
 SUBSYSTEM=="amc_pci", PROGRAM="/bin/sh -c 'k=%k; echo ${k%%%%.*} ${k%%%%.*}.${k##*.}'", IMPORT{builtin}="path_id", SYMLINK+="%c{1}/$env{ID_PATH}/%c{2}"
 

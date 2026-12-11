@@ -28,7 +28,7 @@
 #define S(x)    _S(x)
 
 MODULE_AUTHOR("Michael Abbott, Diamond Light Source Ltd.");
-MODULE_DESCRIPTION("Driver for AMC525 FPGA MTCA card");
+MODULE_DESCRIPTION("Driver for AMC PCI FPGA MTCA card");
 MODULE_LICENSE("GPL");
 MODULE_VERSION(S(VERSION));
 
@@ -351,7 +351,7 @@ static void release_board(unsigned int board)
 static int enable_board(struct pci_dev *pdev)
 {
     int rc = pci_enable_device(pdev);
-    TEST_RC(rc, no_device, "Unable to enable AMC525\n");
+    TEST_RC(rc, no_device, "Unable to enable AMC PCI device\n");
 
     rc = pci_request_regions(pdev, CLASS_NAME);
     TEST_RC(rc, no_regions, "Unable to reserve resources");
@@ -455,12 +455,12 @@ static void terminate_board(struct pci_dev *pdev)
 }
 
 
-/* Top level device probe method: called when AMC525 FPGA card with our firmware
+/* Top level device probe method: called when AMC FPGA card with our firmware
  * detected. */
 static int amc_pci_probe(
     struct pci_dev *pdev, const struct pci_device_id *id)
 {
-    printk(KERN_INFO "Detected AMC525\n");
+    printk(KERN_INFO "Detected AMC PCI Dev\n");
     int rc = 0;
 
     /* Ensure we can allocate a board number. */
@@ -528,7 +528,7 @@ static void wait_for_clients(struct amc_pci *amc_priv)
 
 static void amc_pci_remove(struct pci_dev *pdev)
 {
-    printk(KERN_INFO "Removing AMC525 device\n");
+    printk(KERN_INFO "Removing AMC PCI device\n");
     struct amc_pci *amc_priv = pci_get_drvdata(pdev);
 
     destroy_device_nodes(amc_priv, device_class);
@@ -567,7 +567,7 @@ static struct pci_driver amc_pci_driver = {
 static int __init amc_pci_init(void)
 {
     static_assert(sizeof(size_t) == 8, "Only 64 bit architectures supported");
-    printk(KERN_INFO "Loading AMC525 module\n");
+    printk(KERN_INFO "Loading AMC PCI Dev module\n");
     int rc = 0;
 
     /* Allocate major device number and create class. */
@@ -583,7 +583,7 @@ static int __init amc_pci_init(void)
 
     rc = pci_register_driver(&amc_pci_driver);
     TEST_RC(rc, no_driver, "Unable to register driver\n");
-    printk(KERN_INFO "Registered AMC525 driver\n");
+    printk(KERN_INFO "Registered AMC PCI Dev driver\n");
     return rc;
 
 no_driver:
@@ -597,7 +597,7 @@ no_chrdev:
 
 static void __exit amc_pci_exit(void)
 {
-    printk(KERN_INFO "Unloading AMC525 module\n");
+    printk(KERN_INFO "Unloading AMC PCI Dev module\n");
     pci_unregister_driver(&amc_pci_driver);
     class_destroy(device_class);
     unregister_chrdev_region(device_major, MAX_MINORS);
