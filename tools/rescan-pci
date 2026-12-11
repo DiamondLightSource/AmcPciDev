@@ -12,7 +12,7 @@ if (( $EUID != 0 )); then exec sudo "$0" "$@"; fi
 
 # List of recognised MCH PCIe switches
 SWITCHES=(
-    0x10b5:0x8725       # PEX 8725 in Vadatech UTC004
+    0x10b5:0x8725       # PEX 8725 in Vadatech UTC004 and UTC056
     0x11f8:0x4052       # Microchip PM450052 in NAT-MCH-G4-HUB-Px52
 )
 
