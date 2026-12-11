@@ -25,7 +25,7 @@ for b in $(find /sys/devices/pci0000:00 -maxdepth 2 -type d); do
             for sw in ${SWITCHES[*]}; do
                 if [[ $device == $sw ]]; then
                     echo "Found target bridge $b"
-                    target_bridge=$b
+                    target_bridge=$(dirname $b)
                     break 2
                 fi
             done
