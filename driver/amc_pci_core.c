@@ -32,6 +32,10 @@ MODULE_DESCRIPTION("Driver for AMC PCI FPGA MTCA card");
 MODULE_LICENSE("GPL");
 MODULE_VERSION(S(VERSION));
 
+/* Control whether we will fall back to the default configuration for MBF. */
+static bool allow_fallback = true;
+module_param(allow_fallback, bool, 0644);
+
 
 /* Card identification. */
 #define XILINX_VID      0x10EE
@@ -385,6 +389,19 @@ static void disable_board(struct pci_dev *pdev)
 }
 
 
+static bool check_allow_fallback(struct pci_dev *pdev)
+{
+    /* Only allow fallback if we are the original device and allow_fallback is
+     * set. */
+    return
+        allow_fallback  &&
+        pdev->vendor == XILINX_VID  &&
+        pdev->device == AMC525_DID  &&
+        pdev->subsystem_vendor == XILINX_VID  &&
+        pdev->subsystem_device == AMC525_SID;
+}
+
+
 static int initialise_board(struct pci_dev *pdev, struct amc_pci *amc_priv)
 {
     int rc = 0;
@@ -397,7 +414,8 @@ static int initialise_board(struct pci_dev *pdev, struct amc_pci *amc_priv)
     TEST_PTR(amc_priv->ctrl_memory, rc, no_bar2, "Unable to map control BAR");
 
     struct prom_context *prom_context =
-        load_prom(amc_priv->ctrl_memory + PROM_OFFSET);
+        load_prom(amc_priv->ctrl_memory + PROM_OFFSET,
+            check_allow_fallback(pdev));
     if (IS_ERR(prom_context))
     {
         rc = PTR_ERR(prom_context);

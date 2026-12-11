@@ -94,7 +94,7 @@ bool prom_entry_needs_minor(union prom_entry *entry);
 ssize_t read_prom(
     struct prom_context *context, char *buff, loff_t off, size_t count);
 
-struct prom_context *load_prom(void __iomem *base);
+struct prom_context *load_prom(void __iomem *base, bool use_fallback);
 
 void release_prom_context(struct prom_context *context);
 

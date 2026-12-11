@@ -152,7 +152,7 @@ ssize_t read_prom(struct prom_context *context, char *buff, loff_t off,
 }
 
 
-struct prom_context *load_prom(void __iomem *base)
+struct prom_context *load_prom(void __iomem *base, bool use_fallback)
 {
     int rc = 0;
     struct prom_context *context =
@@ -164,6 +164,8 @@ struct prom_context *load_prom(void __iomem *base)
     u32 rval = ioread32(base);
     if (!check_magic(rval))
     {
+        /* Only use the default prom if fallback is enabled. */
+        TEST_OK(use_fallback, rc = -EIO, io_error, "PROM memory not found");
         printk(KERN_INFO "PROM memory not found, falling back to default");
         memcpy(context->buff, default_prom, sizeof(default_prom));
     }
