@@ -54,6 +54,13 @@ MODULE_VERSION(S(VERSION));
 #define PROM_OFFSET     0x2000          // PROM memory
 
 
+/* This driver supports up to 32 boards and up to 16 sub-devices (minors) per
+ * board. */
+#define MAX_BOARDS              32
+#define MAX_MINORS_PER_BOARD    16
+#define MAX_MINORS              (MAX_BOARDS * MAX_MINORS_PER_BOARD)
+
+
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 /* Structures. */
 
@@ -90,8 +97,6 @@ struct amc_pci {
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 /* Basic file operations. */
-
-#define MAX_MINORS_PER_BOARD    16
 
 
 static ssize_t prom_used_read(struct file *filp, struct kobject *kobj,
@@ -317,9 +322,6 @@ static void destroy_device_nodes(
 
 /* In principle there may be multiple boards installed, so we'll allow for this
  * when allocating the device nodes. */
-
-#define MAX_BOARDS          4
-#define MAX_MINORS          (MAX_BOARDS * MAX_MINORS_PER_BOARD)
 
 static struct class *device_class;  // Device class
 static dev_t device_major;          // Major device number for our device
